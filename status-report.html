@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>adventure — State of Play (2026-06-18)</title>
+<style>
+  :root {
+    --bg: #14161b; --panel: #1c1f27; --panel-2: #232733; --ink: #d7dbe3;
+    --ink-dim: #9aa1ad; --line: #2d3340; --accent: #7fb2ff; --accent-2: #b69cff;
+    --ok: #57c98a; --warn: #e8b860; --bad: #e86a6a; --info: #6fb0d6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 28px 120px; }
+  header.top { border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 30px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h1 small { color: var(--ink-dim); font-weight: 400; font-size: 15px; letter-spacing: 0; }
+  h2 {
+    font-size: 20px; margin: 46px 0 14px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--line); letter-spacing: -0.01em;
+  }
+  h3 { font-size: 16px; margin: 26px 0 8px; color: var(--accent); }
+  p { margin: 10px 0; }
+  code { background: var(--panel-2); padding: 1px 6px; border-radius: 4px; font-size: 13px;
+         font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; color: #cfe0ff; }
+  a { color: var(--accent); }
+  .lead { color: var(--ink-dim); font-size: 16px; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .03em;
+    padding: 2px 8px; border-radius: 20px; text-transform: uppercase; vertical-align: middle;
+  }
+  .t-done { background: rgba(87,201,138,.16); color: var(--ok); }
+  .t-partial { background: rgba(232,184,96,.16); color: var(--warn); }
+  .t-todo { background: rgba(232,106,106,.16); color: var(--bad); }
+  .t-na { background: rgba(154,161,173,.16); color: var(--ink-dim); }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-dim); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:hover td { background: rgba(255,255,255,.015); }
+  td.s { white-space: nowrap; width: 1%; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 14px; margin: 18px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card .n { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .card .l { color: var(--ink-dim); font-size: 13px; margin-top: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 22px; margin: 18px 0; }
+  ul { margin: 10px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  .muted { color: var(--ink-dim); }
+  .pill { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--accent-2); }
+  blockquote { margin: 14px 0; padding: 10px 18px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; }
+  .legend { font-size: 13px; color: var(--ink-dim); margin-top: 8px; }
+  .legend .tag { margin-right: 6px; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 30px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>adventure — State of Play <small>· graph adventure engine + authoring tool</small></h1>
+  <p class="lead">A full plan-vs-code audit: what is built, what remains, where the code deviates
+  from the plan, and what needs cleanup. Generated 2026-06-18.</p>
+  <p class="legend">
+    <span class="tag t-done">done</span> shipped &amp; verified ·
+    <span class="tag t-partial">partial</span> mostly done, open tails ·
+    <span class="tag t-todo">todo</span> not started ·
+    <span class="tag t-na">n/a</span> deferred / out of scope
+  </p>
+</header>
+
+<!-- ───────────────────────── EXECUTIVE SUMMARY ───────────────────────── -->
+<h2>Executive summary</h2>
+<p>
+  The project is <strong>well ahead of where the headline plan order suggests</strong>. The core
+  editor (Stages 0–9), the pure engine + stateless playtest (Stage 10), the legible transcript
+  (Stage 11), the play-facing LLM narrator (Stage 12), and dice/combat primitives (Stage 13) are all
+  <strong>done</strong>. Two later stages were pulled forward and completed out of order —
+  <strong>Stage 18 (first-class items)</strong> and <strong>Stage 19 (flag scopes)</strong> — because
+  the <em>Flight from the Dark</em> CYOA import (Stage 14) drove the need.
+</p>
+<p>
+  That import is the project's current centre of gravity: a staged sub-project (<span class="pill">F0–F5</span>)
+  that has built real product features along the way — a portable import/export document format, a
+  global <strong>triggers</strong> primitive, and a data-driven <strong>lookup-table</strong> combat
+  primitive. The whole 350-section book imports and plays, with all 29 combat shapes reproduced exactly.
+</p>
+<p>
+  <strong>What's genuinely untouched:</strong> the headline authoring feature — <strong>assisted
+  generation / expand (Stage 15)</strong> — plus <strong>operations &amp; undo (16)</strong> and
+  <strong>version history (17)</strong>. No <code>internal/gen</code>, no <code>/api/generate</code>,
+  no <code>/mutate</code>, no <code>revision</code> table exist yet.
+</p>
+<p>
+  Health is good: <code>go build ./...</code>, <code>go vet ./...</code>, and <code>go test ./...</code>
+  all pass clean. The audit surfaced <strong>one real correctness gap</strong> (room contents are
+  silently dropped by import/export) and some documentation drift — both folded into the backlog
+  (<a href="deep-dive-findings.md">deep-dive-findings.md</a>).
+</p>
+
+<div class="cards">
+  <div class="card"><div class="n" style="color:var(--ok)">17 / 20</div><div class="l">main stages done (0–13, 18, 19)</div></div>
+  <div class="card"><div class="n" style="color:var(--ok)">F0–F5</div><div class="l">Flight import: all five slices largely complete</div></div>
+  <div class="card"><div class="n">v17</div><div class="l">schema migrations (all forward-only)</div></div>
+  <div class="card"><div class="n" style="color:var(--ok)">pass</div><div class="l">build · vet · test</div></div>
+  <div class="card"><div class="n">~7.5k</div><div class="l">Go LOC · ~4.1k JS · ~1.8k CSS</div></div>
+  <div class="card"><div class="n" style="color:var(--warn)">3</div><div class="l">stages untouched (15, 16, 17)</div></div>
+</div>
+
+<!-- ───────────────────────── STAGE TABLE ───────────────────────── -->
+<h2>Stage-by-stage status (main plan)</h2>
+<table>
+  <thead><tr><th class="s">Stage</th><th>Title</th><th class="s">Status</th><th>Evidence in code</th></tr></thead>
+  <tbody>
+    <tr><td class="s">0</td><td>Walking skeleton</td><td class="s"><span class="tag t-done">done</span></td><td><code>cmd/adventure</code>, <code>config</code>, <code>store</code>, static shell + Cytoscape</td></tr>
+    <tr><td class="s">1</td><td>Core schema + backbone API</td><td class="s"><span class="tag t-done">done</span></td><td>migration v2; <code>store/{adventure,graph,node,edge}.go</code>; CRUD handlers</td></tr>
+    <tr><td class="s">2</td><td>Render graph on canvas</td><td class="s"><span class="tag t-done">done</span></td><td><code>api.js</code>, <code>model.js</code>, <code>canvas.js</code> (Cytoscape quarantined)</td></tr>
+    <tr><td class="s">3</td><td>Build &amp; edit by hand</td><td class="s"><span class="tag t-done">done</span></td><td><code>inspector.js</code>; alt-drag edge draw; v3 positions; delete+cascade</td></tr>
+    <tr><td class="s">4</td><td>Entry &amp; validation</td><td class="s"><span class="tag t-done">done</span></td><td>v4/v5 entry; <code>internal/validate</code> reachability; canvas halos</td></tr>
+    <tr><td class="s">5</td><td>Library rail &amp; multi-graph</td><td class="s"><span class="tag t-done">done</span></td><td><code>rail.js</code>; <code>graph.role</code>; one-world rule</td></tr>
+    <tr><td class="s">6</td><td>Regions</td><td class="s"><span class="tag t-done">done</span></td><td>v6 <code>region</code> + <code>node.region_id</code>; compound boxes</td></tr>
+    <tr><td class="s">7</td><td>Conditions, effects &amp; flags</td><td class="s"><span class="tag t-done">done</span></td><td>v7 JSON cols + <code>flag</code>; <code>conditions.js</code>; flag warnings</td></tr>
+    <tr><td class="s">8</td><td>Encounters &amp; self-contained graphs</td><td class="s"><span class="tag t-done">done</span></td><td>v8 <code>outcome</code> + encounter JSON; <code>encounter.js</code>; breadcrumb</td></tr>
+    <tr><td class="s">9</td><td>Decks &amp; cards</td><td class="s"><span class="tag t-done">done</span></td><td>v9 <code>deck</code>/<code>card</code>; Decks rail; card inspector</td></tr>
+    <tr><td class="s">10</td><td>Engine &amp; playtest</td><td class="s"><span class="tag t-done">done</span></td><td><code>internal/engine</code> (pure); stateless <code>/playtest</code>; v10 initial_state</td></tr>
+    <tr><td class="s">11</td><td>Transition reporting</td><td class="s"><span class="tag t-done">done</span></td><td><code>engine/report.go</code>; transcript panel in <code>playtest.js</code></td></tr>
+    <tr><td class="s">12</td><td>The narrator (LLM)</td><td class="s"><span class="tag t-done">done</span></td><td><code>internal/llm</code> + <code>internal/narrator</code>; SSE <code>/narrate</code>; blinkers tested</td></tr>
+    <tr><td class="s">13</td><td>Dice &amp; combat mechanics</td><td class="s"><span class="tag t-done">done</span></td><td><code>engine/dice.go</code>; <code>roll</code> op; v11 <code>auto_advance</code>; PoC seeds</td></tr>
+    <tr><td class="s">14</td><td>Scenarios &amp; CYOA import</td><td class="s"><span class="tag t-partial">partial</span></td><td>Flight import F0–F5 (below); triggers v12 done; top-level "author small scenarios" boxes unticked; triggers editor UI deferred</td></tr>
+    <tr><td class="s">15</td><td>Assisted generation (expand)</td><td class="s"><span class="tag t-todo">todo</span></td><td><strong>Nothing.</strong> No <code>internal/gen</code>, <code>/api/generate</code>, <code>/mutate</code>, <code>generate.js</code></td></tr>
+    <tr><td class="s">16</td><td>Operations &amp; undo/redo</td><td class="s"><span class="tag t-todo">todo</span></td><td><strong>Nothing.</strong> No <code>operations.js</code>, no batch-mutate, no undo stack</td></tr>
+    <tr><td class="s">17</td><td>Version history</td><td class="s"><span class="tag t-todo">todo</span></td><td><strong>Nothing.</strong> No <code>revision</code> table / endpoints / history panel</td></tr>
+    <tr><td class="s">18</td><td>Items &amp; inventory (first-class)</td><td class="s"><span class="tag t-done">done</span></td><td>v15 <code>item</code>; Items rail; use/equip (model B); <code>clamp</code>; narrator held/equipped. <span class="muted">(pulled forward)</span></td></tr>
+    <tr><td class="s">19</td><td>Flag scopes</td><td class="s"><span class="tag t-done">done</span></td><td>v17 <code>flag.scope</code>; <code>engine/flags.go</code> routing; scratch at action-boundary; combat → encounter sub-graphs. <span class="muted">(pulled forward)</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ───────────────────────── FLIGHT IMPORT ───────────────────────── -->
+<h2>Flight from the Dark import (Stage 14 sub-project)</h2>
+<p>
+  The CYOA import is run as its own staged backlog in <a href="flight-import/plan.md"><code>docs/flight-import/plan.md</code></a>.
+  It has been the engine's hardest stress test and birthed several reusable product features.
+</p>
+<table>
+  <thead><tr><th class="s">Slice</th><th>Title</th><th class="s">Status</th><th>What it delivered</th></tr></thead>
+  <tbody>
+    <tr><td class="s">F0</td><td>Portable format + import/export</td><td class="s"><span class="tag t-done">done</span></td><td><code>store.Document</code>, <code>ExportAdventure</code>/<code>ImportAdventure</code>, round-trip test. <span class="muted">See gap #1 below.</span></td></tr>
+    <tr><td class="s">F1</td><td>Structural conversion</td><td class="s"><span class="tag t-done">done</span></td><td><code>convert_flight.py</code> → 350 nodes / 556 edges, 0 validate issues</td></tr>
+    <tr><td class="s">F2</td><td>Stats, items &amp; creation</td><td class="s"><span class="tag t-done">done</span></td><td>CS/EN/gold + 10 disciplines; creation region; <strong>triggers</strong> v12 (<code>en≤0→Death</code>)</td></tr>
+    <tr><td class="s">F3</td><td>Random-Number-Table forks</td><td class="s"><span class="tag t-done">done</span></td><td>18/21 RNT sections as visible dice forks; partition guard</td></tr>
+    <tr><td class="s">F4</td><td>Combat (exact, per CRT)</td><td class="s"><span class="tag t-partial">partial</span></td><td><strong>lookup-table</strong> primitive (v13) + flag arithmetic; 29/29 combat shapes; per-round stepping, Mindblast/Weaponskill, evasion, multi-enemy, penalties. <span class="muted">Open: lookup-table editor UI.</span></td></tr>
+    <tr><td class="s">F5</td><td>Full playthrough &amp; polish</td><td class="s"><span class="tag t-partial">partial</span></td><td>Healing regen (v14 non-terminal trigger), meals, item gates/pickups, Win/Death endings, 38-step intended path. <span class="muted">Open: a real LLM narrator pass over the book.</span></td></tr>
+  </tbody>
+</table>
+<blockquote>
+  <strong>Note on combat structure (a deliberate deviation):</strong> Stage 19 forced a rework — each
+  fight became its own <code>kind: encounter</code> sub-graph so graph-scoped combat flags
+  (<code>enemy_en</code>, <code>round</code>, …) auto-clear on exit. The earlier world-graph "Strike!"
+  self-loop couldn't host a call-stack frame. This is documented in the plan and is the right call,
+  but it's worth knowing the converter's combat output is now structurally different from the Stage
+  13/early-F4 design sketches.
+</blockquote>
+
+<!-- ───────────────────────── WHAT'S LEFT ───────────────────────── -->
+<h2>What's left to build</h2>
+
+<h3>Major unbuilt stages (the real remaining roadmap)</h3>
+<div class="panel">
+<ul>
+  <li><strong>Stage 15 — Assisted expand</strong> <span class="tag t-todo">todo</span> — the headline
+    authoring feature, and the original reason the LLM seam (Stage 12) was built. Needs
+    <code>internal/gen</code> (operation contracts + prompt assembly + validate), streaming
+    <code>POST /api/generate/expand</code>, the atomic <code>POST /api/graph/{id}/mutate</code>, and
+    <code>generate.js</code> ghost-preview/accept UI. The propose/dispose split is already documented
+    as an API invariant — none of it is coded.</li>
+  <li><strong>Stage 16 — Operations &amp; undo/redo</strong> <span class="tag t-todo">todo</span> —
+    collapse/fork/splice/graft as batch mutations through a generalised <code>/mutate</code>, plus an
+    undo stack (a whole accepted proposal = one step). Depends on Stage 15's <code>/mutate</code>.</li>
+  <li><strong>Stage 17 — Version history</strong> <span class="tag t-todo">todo</span> —
+    <code>revision</code> table, commit/history/diff/rollback endpoints, history panel. Self-contained;
+    could be done independently of 15/16.</li>
+</ul>
+</div>
+
+<h3>Open tails on otherwise-done work</h3>
+<div class="grid2">
+<ul>
+  <li><strong>Lookup-table &amp; trigger editor UI</strong> — both authored by import only today
+    (see gap #2). <span class="muted">(F4 + finding)</span></li>
+  <li><strong>LLM narrator pass over Flight</strong> — confirm the blinkers hold over real content
+    with a model running. <span class="muted">(F5)</span></li>
+  <li><strong>Effect editor: <code>roll</code> default + missing ops</strong> — <code>EFFECT_OPS</code>
+    lacks <code>roll</code>/<code>grant</code>/<code>remove</code>/<code>draw</code>.
+    <span class="muted">(Flight Codex follow-up)</span></li>
+  <li><strong>Author hand-built small scenarios</strong> — Stage 14's first box; the import ate all
+    the attention.</li>
+</ul>
+<ul>
+  <li><strong>Registry-driven tracked-stats HUD</strong> — replace the Flight-hardcoded combat HUD
+    (see refactor #1). <span class="muted">(polish)</span></li>
+  <li><strong>Combat-narration mechanic leaks</strong> — RNT "pick a number" prose reaching the
+    narrator. <span class="muted">(polish)</span></li>
+  <li><strong>Synthetic exit-node/outcome leaks</strong> — <code>(untitled)</code> / <code>out_60000</code>
+    in the transcript. <span class="muted">(polish)</span></li>
+  <li><strong>Node local-state, multi-item inspector, full-panel item editor, narrator-hint
+    companion fields, inspector declutter</strong> — the standing polish backlog.</li>
+</ul>
+</div>
+
+<!-- ───────────────────────── NEW FINDINGS ───────────────────────── -->
+<h2>New findings from this audit</h2>
+<p>Items the existing backlogs did <em>not</em> already capture. All four are now in
+  <a href="deep-dive-findings.md"><code>deep-dive-findings.md</code></a>, linked from the main plan.</p>
+
+<h3>① <code>node_item</code> (room contents) is dropped by import/export &nbsp;<span class="tag t-todo">correctness</span></h3>
+<p>
+  <code>store.Document</code> serialises <code>Items</code> but not the <code>node_item</code>
+  associations (migration v16, the room-contents feature). So:
+</p>
+<ul>
+  <li><strong>Silent data loss:</strong> any adventure with room contents loses them on
+    <code>export → import</code>, with no error.</li>
+  <li><strong>The converter can't place items in rooms</strong> — there's no document channel for it,
+    so Flight models pickups as edge <code>grant</code>s instead.</li>
+  <li>It breaks F0's stated invariant ("cover every entity + JSON column").</li>
+</ul>
+<p class="muted">Fix: add <code>NodeItems</code> to <code>Document</code>, export them, import with
+  <code>node_id</code>/<code>item_id</code> remap, and extend the round-trip test.</p>
+
+<h3>② No editor authoring for <code>trigger</code> / <code>lookup_table</code> &nbsp;<span class="tag t-partial">gap</span></h3>
+<p>
+  Both have store layers (<code>store/trigger.go</code>, <code>store/lookup_table.go</code>) but
+  <strong>no <code>server/</code> handlers and no rail/inspector UI</strong> — they exist only via the
+  import path. Each was deferred separately in two plans; consolidated here as one limitation: a user
+  cannot hand-build a trigger- or table-driven adventure in the editor today.
+</p>
+
+<h3>③ <code>CLAUDE.md</code> documentation drift &nbsp;<span class="tag t-na">docs</span></h3>
+<ul>
+  <li>Migration list stops at <strong>v15</strong>; actual is <strong>v17</strong> (v16 node_item,
+    v17 flag.scope).</li>
+  <li>"Progress so far" ends at Stage 13 / "Next: Stage 14" — but 18, 19 and Flight F0–F5 have
+    shipped.</li>
+  <li>The <code>migrate()</code> example shows <code>s.db.Exec</code>; the code now wraps all steps in
+    a single <code>tx</code> that rolls back whole on failure (a good, undocumented improvement).</li>
+  <li>Package/file inventory omits <code>engine/{triggers,dice,use,node_item,flags,lookup_table}.go</code>
+    and the <code>item</code>/<code>node_item</code>/<code>transfer</code> resources.</li>
+</ul>
+
+<!-- ───────────────────────── DEVIATIONS ───────────────────────── -->
+<h2>Deviations from the plan (intentional &amp; documented)</h2>
+<p>These are places the code diverges from an earlier written design — all deliberate, all already
+  annotated in the plan. Recorded here so the divergence is visible in one place.</p>
+<ul>
+  <li><strong>Adventure-level start node collapsed</strong> into the world graph's entry (Stage 4,
+    migration v5) — the two would always coincide.</li>
+  <li><strong>Scratch flags clear at the player-action boundary, not in <code>arrive()</code></strong>
+    (Stage 19) — clearing per-arrival would wipe a dice <code>roll</code> before the destination
+    auto-advance router reads it in the same step.</li>
+  <li><strong><code>State.Flags</code> / <code>Scratch</code> / <code>LocalFlags</code> are
+    <code>map[string]any</code></strong>, not the <code>float64</code> the Stage 19 draft sketched.</li>
+  <li><strong>Flight combat restructured into per-fight encounter sub-graphs</strong> (Stage 19) — see
+    the note above; the world-graph self-loop couldn't host a call-stack frame.</li>
+  <li><strong>Migrations are now transactional</strong> (one <code>tx</code> across all pending steps)
+    — improves on the documented <code>s.db.Exec</code> pattern but isn't reflected in
+    <code>CLAUDE.md</code> yet (finding ③).</li>
+  <li><strong>Stages 18 &amp; 19 completed out of plan order</strong> (before 15–17), pulled forward by
+    the Flight import's needs — a reasonable, plan-blessed reordering.</li>
+</ul>
+
+<!-- ───────────────────────── REFACTOR ───────────────────────── -->
+<h2>Refactor &amp; cleanup candidates</h2>
+<ul>
+  <li><strong>① Hardcoded combat HUD.</strong> <code>playtest.js</code>'s <code>combatHud</code> is
+    wired to Flight's exact flag names (<code>in_combat</code>, <code>en</code>, <code>enemy_en</code>)
+    — a stopgap that shows nothing for any other adventure. The plan already calls for a
+    registry-driven tracked-stats HUD (flag declares a label + <code>show_when</code> condition). This
+    is the clearest "throwaway code that should be generalised" in the tree.</li>
+  <li><strong>② Sidebar inspector overload.</strong> <code>inspector.js</code> (595 lines) now carries
+    node body / direction / region / deck / outcome / auto-advance / encounter / room-contents in one
+    column, and the item inspector is similarly dense. The plan's "inspector declutter" + "full-panel
+    item editor" items cover this; it's the main front-end debt. <span class="muted">(Editor-UX-debt
+    is already a tracked concern.)</span></li>
+  <li><strong>③ <code>app.js</code> at 880 lines</strong> is the largest JS module and the controller
+    for everything (manager + editor + playtest wiring). Worth watching for a split as features land;
+    not urgent.</li>
+  <li><strong>④ Two divergent authoring paths.</strong> The <code>seed_*.py</code> scripts author by
+    hammering REST (the approach F0 explicitly retired) while the converter + import is the sanctioned
+    path. Consider retiring/porting the seeds to committed documents. <span class="muted">(finding ④)</span></li>
+  <li><strong>⑤ <code>convert_flight.py</code> at ~70 KB</strong> is a large single script carrying the
+    whole book's conversion logic (CRT table, combat shapes, RNT parsing, item wiring). It works and is
+    well-staged, but it's the one place a structural change touches everything; keep an eye on it as a
+    monolith.</li>
+  <li><strong>No structural rot in the Go tree.</strong> The pure <code>engine</code>/<code>validate</code>/
+    <code>narrator</code> boundaries hold, Cytoscape stays quarantined behind <code>canvas.js</code>,
+    and store stays one-file-per-entity. Largest files (<code>store.go</code> 537,
+    <code>portable.go</code> 505) are append-only-by-design and fine.</li>
+</ul>
+
+<!-- ───────────────────────── HEALTH ───────────────────────── -->
+<h2>Build &amp; test health</h2>
+<table>
+  <thead><tr><th>Check</th><th class="s">Result</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>go build ./...</code></td><td class="s"><span class="tag t-done">pass</span></td><td>clean</td></tr>
+    <tr><td><code>go vet ./...</code></td><td class="s"><span class="tag t-done">pass</span></td><td>clean</td></tr>
+    <tr><td><code>go test ./...</code></td><td class="s"><span class="tag t-done">pass</span></td><td>engine, store, validate, narrator, llm, llmlog, config, server all green</td></tr>
+  </tbody>
+</table>
+<p class="muted">Test coverage is concentrated where the plan intends it: the pure <code>engine</code>
+  (dice, lookup, scope, triggers, items, auto-advance, reporting), store round-trip/portable, validate,
+  and the narrator blinkers. Plumbing packages have no tests by design.</p>
+
+<hr>
+<p class="muted" style="font-size:13px">
+  Sources: <a href="implementation-plan.md">implementation-plan.md</a> ·
+  <a href="flight-import/plan.md">flight-import/plan.md</a> ·
+  <a href="deep-dive-findings.md">deep-dive-findings.md</a> ·
+  code under <code>internal/</code>, <code>static/js/</code>, <code>scripts/</code> as of 2026-06-18.
+</p>
+
+</div>
+</body>
+</html>
